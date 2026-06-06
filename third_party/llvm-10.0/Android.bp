@@ -1052,6 +1052,8 @@ cc_defaults {
         "-Wno-unreachable-code-loop-increment",
         "-Wno-unused-parameter",
         "-Wno-unused-variable",
+        // This warning can be re-enabled after updating to newer llvm version.
+        "-Wno-unnecessary-virtual-specifier",
     ],
 
     sanitize: {
@@ -1059,6 +1061,10 @@ cc_defaults {
         // b/193198227
         hwaddress: false,
     },
+
+    // Pinning the repo to C++20 because LLVM 10 has many forward declarations
+    // without full type being defined which causes issues with C++23
+    cpp_std: "c++20",
 }
 
 cc_library_static {

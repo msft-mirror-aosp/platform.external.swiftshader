@@ -14,6 +14,8 @@
 
 cmake_minimum_required(VERSION 3.22.1)
 
+set(CMAKE_POLICY_VERSION_MINIMUM 3.5 CACHE STRING "Minimum CMake policy version" FORCE)
+
 project(SwiftShader C CXX ASM)
 
 set(CMAKE_CXX_STANDARD 17)
@@ -57,6 +59,12 @@ elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "^mips.*")
 elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "^ppc.*")
     if(CMAKE_SIZEOF_VOID_P EQUAL 8)
         set(ARCH "ppc64le")
+    else()
+        message(FATAL_ERROR "Architecture is not supported")
+    endif()
+elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "^loongarch.*")
+    if(CMAKE_SIZEOF_VOID_P EQUAL 8)
+        set(ARCH "loongarch64")
     else()
         message(FATAL_ERROR "Architecture is not supported")
     endif()
@@ -204,9 +212,15 @@ set(DEFAULT_REACTOR_BACKEND "LLVM")
 set(REACTOR_BACKEND ${DEFAULT_REACTOR_BACKEND} CACHE STRING "JIT compiler back-end used by Reactor")
 set_property(CACHE REACTOR_BACKEND PROPERTY STRINGS LLVM LLVM-Submodule Subzero)
 
-set(DEFAULT_SWIFTSHADER_LLVM_VERSION "10.0")
-set(SWIFTSHADER_LLVM_VERSION ${DEFAULT_SWIFTSHADER_LLVM_VERSION} CACHE STRING "LLVM version to use")
-set_property(CACHE SWIFTSHADER_LLVM_VERSION PROPERTY STRINGS "10.0")
+if(ARCH STREQUAL "loongarch64")
+  set(DEFAULT_SWIFTSHADER_LLVM_VERSION "16.0")
+  set(SWIFTSHADER_LLVM_VERSION ${DEFAULT_SWIFTSHADER_LLVM_VERSION} CACHE STRING "LLVM version to use")
+  set_property(CACHE SWIFTSHADER_LLVM_VERSION PROPERTY STRINGS "16.0")
+else()
+  set(DEFAULT_SWIFTSHADER_LLVM_VERSION "10.0")
+  set(SWIFTSHADER_LLVM_VERSION ${DEFAULT_SWIFTSHADER_LLVM_VERSION} CACHE STRING "LLVM version to use")
+  set_property(CACHE SWIFTSHADER_LLVM_VERSION PROPERTY STRINGS "10.0")
+endif()
 
 # If defined, overrides the default optimization level of the current reactor backend.
 # Set to one of the rr::Optimization::Level enum values.

@@ -80,7 +80,7 @@ const (
 )
 
 var (
-	numParallelTests = runtime.NumCPU()
+	numParallelTests = (runtime.NumCPU() + 1) / 2
 	llvmVersion      = llvm.Version{Major: 17, Point: 6}
 
 	cacheDir        = flag.String("cache", "cache", "path to the output cache directory")
@@ -921,6 +921,15 @@ func (r *regres) postDailyResults(
 	change, err := r.findTestListChange(client)
 	if err != nil {
 		return err
+	}
+
+	if change == nil {
+		log.Println("Couldn't find pushed commit on Gerrit, waiting 1 minute")
+		time.Sleep(time.Minute)
+		change, err = r.findTestListChange(client)
+		if err != nil {
+			return err
+		}
 	}
 
 	if err := r.postMostCommonFailures(client, change, results); err != nil {
